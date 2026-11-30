@@ -209,3 +209,246 @@ select {
   cursor: not-allowed;
   transform: none;
 }
+
+/* Homepage Layout */
+.homepage-shell {
+  width: calc(100% - 40px);
+  max-width: 1200px;
+  margin: 40px auto;
+  padding: 40px 50px 50px;
+  background-color: var(--color-primary);
+  border-radius: 5px;
+  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
+}
+
+/* Hero Section */
+.hero-section {
+  background-color: var(--color-lavender);
+  border: 2px solid #000;
+  border-radius: 45px;
+  padding: 18px 28px 15px;
+  box-shadow: 6px 7px 0 rgba(0, 0, 0, 0.25);
+}
+
+/* Hero Content */
+.hero-content {
+  padding: 35px 15px 0;
+  text-align: center;
+}
+
+.hero-content h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--color-primary);
+  text-shadow: 2px 3px 3px rgba(0, 0, 0, 0.25);
+}
+
+.hero-highlight {
+  color: #4d3ab0;
+}
+
+.hero-home {
+  color: #fffca6;
+}
+
+/* Hero Buttons */
+.hero-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 60px;
+  margin-top: 35px;
+  padding-bottom: 0;
+}
+
+.hero-actions .button {
+  min-width: 166px;
+  min-height: 46px;
+  font-size: 0.85rem;
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.25);
+}
+
+/* Mobile Layout */
+@media (max-width: 768px) {
+  .homepage-shell {
+    margin: 12px;
+    padding: 20px 14px;
+  }
+
+  .hero-section {
+    padding: 14px;
+    border-radius: 30px;
+  }
+
+  .hero-content {
+    padding-top: 35px;
+  }
+
+  .hero-actions {
+    gap: 15px;
+  }
+}
+
+/* Center Navbar Navigation */
+.navbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+.navbar-logo {
+  grid-column: 1;
+  justify-self: start;
+}
+
+.navbar-links {
+  grid-column: 2;
+  justify-self: center;
+}
+
+/* Keep mobile navigation responsive */
+@media (max-width: 768px) {
+  .navbar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .navbar-logo {
+    text-align: center;
+  }
+
+  .navbar-links {
+    justify-content: center;
+  }
+}
+/* Three Cards Section */
+.cards-section {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  margin-top: 28px;
+}
+
+/* Shared Card Styling */
+.language-card,
+.motivation-card,
+.features-card {
+  min-height: 310px;
+  border: 2px solid #000;
+  border-radius: 45px;
+  box-shadow: 6px 7px 0 rgba(0, 0, 0, 0.25);
+}
+
+/* Languages Card */
+.language-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(#e36d6d, #852e2e);
+}
+
+.language {
+  position: absolute;
+  z-index: 2;
+  padding: 5px 25px;
+  border-radius: 15px;
+  font-size: 1.1rem;
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.25);
+}
+
+.spanish {
+  top: 20%;
+  left: 5%;
+  background: #fbffa0;
+}
+
+.amharic {
+  top: 35%;
+  right: 2%;
+  background: var(--color-primary);
+  color: white;
+}
+
+.french {
+  bottom: 15%;
+  left: 14%;
+  background: var(--color-blue);
+}
+
+.language-globe {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 8rem;
+}
+
+/* Motivation Card */
+.motivation-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 20px;
+  background: #f8ffa0;
+}
+
+.motivation-card p {
+  font-size: 1.05rem;
+  font-weight: bold;
+  line-height: 1.5;
+}
+
+.motivation-button {
+  margin-top: 32px;
+  padding: 10px 40px;
+  border: 1px solid #000;
+  border-radius: 16px;
+  background: transparent;
+  font-size: 1rem;
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Key Features Card */
+.features-card {
+  padding: 45px 20px 20px;
+  background: var(--color-purple);
+  color: white;
+  text-align: center;
+}
+
+.features-card h2 {
+  font-size: 1.8rem;
+  text-decoration: underline;
+  margin-bottom: 18px;
+}
+
+.feature-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.feature-list span {
+  padding: 8px 22px;
+  border: 1px solid white;
+  border-radius: 18px;
+  font-size: 1.05rem;
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Responsive Cards */
+@media (max-width: 768px) {
+  .cards-section {
+    grid-template-columns: 1fr;
+  }
+
+  .language-card,
+  .motivation-card,
+  .features-card {
+    min-height: 280px;
+  }
+}
