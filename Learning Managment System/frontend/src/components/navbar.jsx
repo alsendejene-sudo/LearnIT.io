@@ -1,26 +1,44 @@
+import { NavLink } from "react-router-dom";
+
 function Navbar() {
   return (
     <nav className="navbar">
-      <a href="#home" className="navbar-logo">
+      <NavLink to="/" className="navbar-logo">
         🌍 Langolearning
-      </a>
+      </NavLink>
 
       <div className="navbar-links">
-        <a href="#home" className="nav-link active">
+        <NavLink
+          to="/"
+          end
+          className={({ isActive }) =>
+            `nav-link ${isActive ? "active" : ""}`
+          }
+        >
           Home
-        </a>
+        </NavLink>
 
         <a href="#course" className="nav-link">
           Course
         </a>
 
-        <a href="#about" className="nav-link">
+        <NavLink
+          to="/about"
+          className={({ isActive }) =>
+            `nav-link ${isActive ? "active" : ""}`
+          }
+        >
           About
-        </a>
+        </NavLink>
 
-        <a href="#login" className="nav-link">
+        <NavLink
+          to="/login"
+          className={({ isActive }) =>
+            `nav-link ${isActive ? "active" : ""}`
+          }
+        >
           Login
-        </a>
+        </NavLink>
       </div>
     </nav>
   );

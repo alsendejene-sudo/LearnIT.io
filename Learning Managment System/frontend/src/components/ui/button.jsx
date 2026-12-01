@@ -8,7 +8,7 @@ function Button({
 }) {
   return (
     <button
-      className={`button button-${variant}`}
+      className={`button button-${variant} ${variant === "yellow" ? "button-yellow" : ""}`}
       type={type}
       onClick={onClick}
       disabled={disabled}

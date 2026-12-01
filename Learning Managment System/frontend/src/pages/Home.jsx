@@ -1,8 +1,12 @@
+
 import Navbar from "../components/navbar.jsx";
 import Footer from "../components/footer.jsx";
 import Button from "../components/ui/button.jsx";
+import { useNavigate } from "react-router-dom";
 
 function Home() {
+  const navigate = useNavigate();
+
   return (
     <main className="homepage-shell">
       <section className="hero-section">
@@ -16,8 +20,19 @@ function Home() {
           </h1>
 
           <div className="hero-actions">
-            <Button variant="primary">ENROLL NOW</Button>
-            <Button variant="secondary">MORE ABOUT US</Button>
+            <Button
+              variant="primary"
+              onClick={() => navigate("/register")}
+            >
+              ENROLL NOW
+            </Button>
+
+            <Button
+              variant="secondary"
+              onClick={() => navigate("/about")}
+            >
+              MORE ABOUT US
+            </Button>
           </div>
         </div>
       </section>
@@ -41,7 +56,12 @@ function Home() {
             along the way."
           </p>
 
-          <button className="motivation-button">Join Now</button>
+          <Button
+            variant="primary"
+            onClick={() => navigate("/register")}
+          >
+            Join Now
+          </Button>
         </div>
 
         <div className="features-card">

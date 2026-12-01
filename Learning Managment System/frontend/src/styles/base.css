@@ -203,13 +203,25 @@ select {
   transform: translateY(-2px);
 }
 
+/* Yellow Button */
+.button-yellow {
+  background-color: #f8ffa0;
+  color: var(--color-primary);
+  transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+.button-yellow:hover {
+  background-color: var(--color-purple);
+  color: white;
+  transform: translateY(-2px);
+}
+
 /* Disabled Button */
 .button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
   transform: none;
 }
-
 /* Homepage Layout */
 .homepage-shell {
   width: calc(100% - 40px);
