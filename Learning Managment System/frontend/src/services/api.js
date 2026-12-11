@@ -1,0 +1,371 @@
+
+const USERS_KEY = "langolearning_users";
+const CURRENT_USER_KEY = "langolearning_current_user";
+const COURSES_KEY = "langolearning_courses";
+const QUIZZES_KEY = "langolearning_quizzes";
+const PROGRESS_KEY = "langolearning_progress";
+
+function readData(key, fallback = []) {
+  try {
+    const saved = localStorage.getItem(key);
+    return saved ? JSON.parse(saved) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function saveData(key, data) {
+  localStorage.setItem(key, JSON.stringify(data));
+}
+
+function getUsers() {
+  return readData(USERS_KEY);
+}
+
+function getCurrentUser() {
+  return readData(CURRENT_USER_KEY, null);
+}
+
+function requireRole(...roles) {
+  const user = getCurrentUser();
+
+  if (!user || !roles.includes(user.role?.toLowerCase())) {
+    throw new Error("You do not have permission to perform this action.");
+  }
+
+  return user;
+}
+
+function createId() {
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+const api = {
+  // AUTHENTICATION
+
+  register(userData) {
+    const users = getUsers();
+    const email = userData.email.trim().toLowerCase();
+
+    if (users.some((user) => user.email.toLowerCase() === email)) {
+      throw new Error("An account with this email already exists.");
+    }
+
+    const newUser = {
+      id: createId(),
+      ...userData,
+      email,
+      role: (userData.role || "student").toLowerCase(),
+      createdAt: new Date().toISOString(),
+    };
+
+    users.push(newUser);
+    saveData(USERS_KEY, users);
+
+    return newUser;
+  },
+
+  login(email, password) {
+    const users = getUsers();
+
+    const user = users.find(
+      (item) =>
+        item.email.toLowerCase() === email.trim().toLowerCase() &&
+        item.password === password
+    );
+
+    if (!user) {
+      throw new Error("Incorrect email or password.");
+    }
+
+    return user;
+  },
+
+  // USER MANAGEMENT
+
+  getUsers() {
+    requireRole("admin");
+    return getUsers().map(({ password, ...user }) => user);
+  },
+
+  getUserById(userId) {
+    const currentUser = getCurrentUser();
+
+    if (currentUser?.role !== "admin" && currentUser?.id !== userId) {
+      throw new Error("You cannot view this account.");
+    }
+
+    const user = getUsers().find((item) => item.id === userId);
+
+    if (!user) throw new Error("User not found.");
+
+    const { password, ...safeUser } = user;
+    return safeUser;
+  },
+
+  updateUser(userId, updates) {
+    const currentUser = getCurrentUser();
+
+    if (currentUser?.role !== "admin" && currentUser?.id !== userId) {
+      throw new Error("You cannot edit this account.");
+    }
+
+    const users = getUsers();
+    const index = users.findIndex((user) => user.id === userId);
+
+    if (index === -1) throw new Error("User not found.");
+
+    const safeUpdates = { ...updates };
+    delete safeUpdates.id;
+    delete safeUpdates.password;
+
+    if (currentUser?.role !== "admin") {
+      delete safeUpdates.role;
+    }
+
+    users[index] = { ...users[index], ...safeUpdates };
+    saveData(USERS_KEY, users);
+
+    return this.getUserById(userId);
+  },
+
+  deleteUser(userId) {
+    requireRole("admin");
+
+    const users = getUsers();
+    const updatedUsers = users.filter((user) => user.id !== userId);
+
+    if (updatedUsers.length === users.length) {
+      throw new Error("User not found.");
+    }
+
+    saveData(USERS_KEY, updatedUsers);
+    return true;
+  },
+
+  // COURSE MANAGEMENT
+
+  getCourses() {
+    return readData(COURSES_KEY);
+  },
+
+  createCourse(courseData) {
+    const user = requireRole("teacher", "admin");
+
+    const course = {
+      id: createId(),
+      ...courseData,
+      teacherId: user.id,
+      status: user.role === "admin" ? "published" : "pending",
+      createdAt: new Date().toISOString(),
+    };
+
+    const courses = this.getCourses();
+    courses.push(course);
+    saveData(COURSES_KEY, courses);
+
+    return course;
+  },
+
+  updateCourse(courseId, updates) {
+    const user = requireRole("teacher", "admin");
+    const courses = this.getCourses();
+    const index = courses.findIndex((course) => course.id === courseId);
+
+    if (index === -1) throw new Error("Course not found.");
+
+    const course = courses[index];
+
+    if (user.role !== "admin" && course.teacherId !== user.id) {
+      throw new Error("You cannot edit this course.");
+    }
+
+    const safeUpdates = { ...updates };
+    delete safeUpdates.id;
+    delete safeUpdates.status;
+    delete safeUpdates.teacherId;
+
+    courses[index] = { ...course, ...safeUpdates };
+    saveData(COURSES_KEY, courses);
+
+    return courses[index];
+  },
+
+  submitCourse(courseId) {
+    const user = requireRole("teacher");
+    const courses = this.getCourses();
+    const index = courses.findIndex((course) => course.id === courseId);
+
+    if (index === -1) throw new Error("Course not found.");
+
+    if (courses[index].teacherId !== user.id) {
+      throw new Error("You cannot submit another teacher's course.");
+    }
+
+    courses[index].status = "pending";
+    saveData(COURSES_KEY, courses);
+
+    return courses[index];
+  },
+
+  approveCourse(courseId) {
+    requireRole("admin");
+
+    const courses = this.getCourses();
+    const index = courses.findIndex((course) => course.id === courseId);
+
+    if (index === -1) throw new Error("Course not found.");
+
+    courses[index].status = "published";
+    courses[index].reviewedAt = new Date().toISOString();
+
+    saveData(COURSES_KEY, courses);
+    return courses[index];
+  },
+
+  rejectCourse(courseId, reason = "") {
+    requireRole("admin");
+
+    const courses = this.getCourses();
+    const index = courses.findIndex((course) => course.id === courseId);
+
+    if (index === -1) throw new Error("Course not found.");
+
+    courses[index].status = "rejected";
+    courses[index].rejectionReason = reason;
+    courses[index].reviewedAt = new Date().toISOString();
+
+    saveData(COURSES_KEY, courses);
+    return courses[index];
+  },
+
+  deleteCourse(courseId) {
+    const user = requireRole("teacher", "admin");
+    const courses = this.getCourses();
+    const course = courses.find((item) => item.id === courseId);
+
+    if (!course) throw new Error("Course not found.");
+
+    if (user.role !== "admin" && course.teacherId !== user.id) {
+      throw new Error("You cannot delete this course.");
+    }
+
+    saveData(
+      COURSES_KEY,
+      courses.filter((item) => item.id !== courseId)
+    );
+
+    return true;
+  },
+
+  // QUIZ MANAGEMENT
+
+  getQuizzes(courseId = null) {
+    const quizzes = readData(QUIZZES_KEY);
+
+    return courseId
+      ? quizzes.filter((quiz) => quiz.courseId === courseId)
+      : quizzes;
+  },
+
+  createQuiz(quizData) {
+    const user = requireRole("teacher", "admin");
+
+    if (user.role === "teacher") {
+      const course = this.getCourses().find(
+        (item) => item.id === quizData.courseId
+      );
+
+      if (!course || course.teacherId !== user.id) {
+        throw new Error("You can only create quizzes for your own courses.");
+      }
+    }
+
+    const quiz = {
+      id: createId(),
+      ...quizData,
+      createdBy: user.id,
+      createdAt: new Date().toISOString(),
+    };
+
+    const quizzes = readData(QUIZZES_KEY);
+    quizzes.push(quiz);
+    saveData(QUIZZES_KEY, quizzes);
+
+    return quiz;
+  },
+
+  deleteQuiz(quizId) {
+    const user = requireRole("teacher", "admin");
+    const quizzes = readData(QUIZZES_KEY);
+    const quiz = quizzes.find((item) => item.id === quizId);
+
+    if (!quiz) throw new Error("Quiz not found.");
+
+    if (user.role !== "admin" && quiz.createdBy !== user.id) {
+      throw new Error("You cannot delete this quiz.");
+    }
+
+    saveData(
+      QUIZZES_KEY,
+      quizzes.filter((item) => item.id !== quizId)
+    );
+
+    return true;
+  },
+
+  // LEARNING PROGRESS
+
+  getProgress(studentId = null) {
+    const user = getCurrentUser();
+
+    if (!user) throw new Error("Please log in first.");
+
+    if (user.role === "student") {
+      if (studentId && studentId !== user.id) {
+        throw new Error("You can only view your own progress.");
+      }
+
+      studentId = user.id;
+    } else if (user.role === "parent") {
+      throw new Error("Parent progress access requires linked-child accounts.");
+    } else if (user.role === "teacher") {
+      const courses = this.getCourses();
+      const ownsCourse = courses.some(
+        (course) => course.teacherId === user.id
+      );
+
+      if (!ownsCourse) {
+        throw new Error("You do not have access to this progress data.");
+      }
+    } else if (user.role !== "admin") {
+      throw new Error("You do not have permission to view progress.");
+    }
+
+    const progress = readData(PROGRESS_KEY);
+
+    return studentId
+      ? progress.filter((item) => item.studentId === studentId)
+      : progress;
+  },
+
+  updateProgress(progressData) {
+    const user = requireRole("student");
+
+    const progress = readData(PROGRESS_KEY);
+
+    const entry = {
+      id: createId(),
+      ...progressData,
+      studentId: user.id,
+      updatedAt: new Date().toISOString(),
+    };
+
+    progress.push(entry);
+    saveData(PROGRESS_KEY, progress);
+
+    return entry;
+  },
+};
+
+export default api;
