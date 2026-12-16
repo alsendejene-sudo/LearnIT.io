@@ -1,46 +1,8 @@
 import api from "../services/api.js";
-import { useEffect, useState } from "react";
+import { lessons } from "../data/lessons.js";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
-
-const lessons = [
-  {
-    id: 1,
-    language: "French",
-    title: "Basic Greetings",
-    description: "Learn how to greet people in French.",
-    words: [
-      ["Bonjour", "Hello"],
-      ["Bonsoir", "Good evening"],
-      ["Merci", "Thank you"],
-      ["Au revoir", "Goodbye"],
-    ],
-  },
-  {
-    id: 2,
-    language: "Spanish",
-    title: "Everyday Words",
-    description: "Learn useful everyday Spanish vocabulary.",
-    words: [
-      ["Hola", "Hello"],
-      ["Gracias", "Thank you"],
-      ["Adiós", "Goodbye"],
-      ["Por favor", "Please"],
-    ],
-  },
-  {
-    id: 3,
-    language: "French",
-    title: "Introducing Yourself",
-    description: "Learn how to introduce yourself.",
-    words: [
-      ["Je m'appelle", "My name is"],
-      ["Comment ça va ?", "How are you?"],
-      ["Je vais bien", "I am fine"],
-      ["Enchanté", "Nice to meet you"],
-    ],
-  },
-];
 
 const vocabulary = lessons.flatMap((lesson) =>
   lesson.words.map(([word, meaning]) => ({
@@ -89,6 +51,7 @@ function Learn() {
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedLessonId = Number(searchParams.get("lesson"));
   const selectedLesson = lessons.find((lesson) => lesson.id === selectedLessonId);
+  const lastRecordedLessonRef = useRef(null);
 
   const [completed, setCompleted] = useState(() =>
     getStudentLearningState(user).completed
@@ -106,6 +69,30 @@ function Learn() {
     setLearned(studentState.learned);
   }, [user?.id]);
 
+  // Record lesson access for direct dashboard links as well as lesson-list clicks.
+  useEffect(() => {
+    if (!selectedLesson || !user?.id || user.role?.toLowerCase() !== "student") {
+      lastRecordedLessonRef.current = null;
+      return;
+    }
+
+    const accessKey = `${user.id}:${selectedLesson.id}`;
+    if (lastRecordedLessonRef.current === accessKey) return;
+
+    try {
+      api.updateProgress({
+        type: "lesson_accessed",
+        lessonId: selectedLesson.id,
+        lessonTitle: selectedLesson.title,
+        language: selectedLesson.language,
+        description: selectedLesson.description,
+      });
+      lastRecordedLessonRef.current = accessKey;
+    } catch (error) {
+      console.error("Unable to record lesson access:", error);
+    }
+  }, [selectedLessonId, user?.id, user?.role]);
+
   const [cardIndex, setCardIndex] = useState(0);
   const [showMeaning, setShowMeaning] = useState(false);
 
@@ -118,13 +105,6 @@ function Learn() {
   const currentQuestion = gameQuestions[questionIndex];
 
  function openLesson(lesson) {
-  api.updateProgress({
-    type: "lesson_accessed",
-    lessonId: lesson.id,
-    lessonTitle: lesson.title,
-    language: lesson.language,
-    description: lesson.description,
-  });
   setSearchParams({ lesson: String(lesson.id) });
  }
 

@@ -5,6 +5,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import WordOfTheDay from "../components/features/wordoftheday.jsx";
 import ProgressTracker from "../components/features/progresstracker.jsx";
 import api from "../services/api.js";
+import { buildStudentRecommendations } from "../utils/learningRecommendations.js";
 
 const dashboardData = {
   student: {
@@ -77,15 +78,18 @@ function Dashboard() {
   const data = dashboardData[role] || dashboardData.student;
   const [studentSummary, setStudentSummary] = useState(null);
   const [summaryError, setSummaryError] = useState("");
+  const [recommendations, setRecommendations] = useState([]);
 
   useEffect(() => {
     if (role !== "student") return;
 
     try {
       setStudentSummary(api.getStudentLearningSummary());
+      setRecommendations(buildStudentRecommendations(api.getProgress(user.id)));
       setSummaryError("");
     } catch (error) {
       setSummaryError(error.message || "Unable to load your learning summary.");
+      setRecommendations([]);
     }
   }, [role, user?.id]);
 
@@ -167,6 +171,40 @@ function Dashboard() {
               {studentSummary?.lastAccessedLesson ? "Continue Lesson →" : "Explore Lessons →"}
             </Link>
           </section>
+          <section className="recommended-learning-section" aria-labelledby="recommended-learning-title">
+            <div className="recommended-learning-heading">
+              <div>
+                <p className="dashboard-eyebrow">YOUR NEXT STEPS</p>
+                <h2 id="recommended-learning-title">Recommended Learning</h2>
+                <p>Suggestions based on your lesson history.</p>
+              </div>
+            </div>
+
+            {recommendations.length > 0 ? (
+              <div className="recommended-learning-grid">
+                {recommendations.map((lesson, index) => (
+                  <article className="dashboard-card recommended-learning-card" key={lesson.id}>
+                    <div className="recommended-learning-card-topline">
+                      <span>{lesson.language}</span>
+                      <span>{index === 0 ? "Next up" : "Also recommended"}</span>
+                    </div>
+                    <h3>{lesson.title}</h3>
+                    <p>{lesson.description}</p>
+                    <Link to={`/learn?lesson=${encodeURIComponent(lesson.id)}`}>
+                      Start lesson →
+                    </Link>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="dashboard-card recommended-learning-empty">
+                <h3>You've completed every available lesson!</h3>
+                <p>More learning activities can be added as new lessons become available.</p>
+                <Link to="/learn">Review your lessons →</Link>
+              </div>
+            )}
+          </section>
+
           <section className="dashboard-activity dashboard-card">
             <div className="dashboard-activity-heading">
               <div>
