@@ -148,6 +148,25 @@ function Dashboard() {
             <WordOfTheDay />
             <ProgressTracker />
           </section>
+          <section className="continue-learning-card dashboard-card">
+            <div className="continue-learning-copy">
+              <p className="dashboard-eyebrow">PICK UP WHERE YOU LEFT OFF</p>
+              <h2>{studentSummary?.lastAccessedLesson?.lessonTitle || "Ready for your first lesson?"}</h2>
+              <p>
+                {studentSummary?.lastAccessedLesson
+                  ? `${studentSummary.lastAccessedLesson.language} · ${studentSummary.lastAccessedLesson.description}`
+                  : "Choose a lesson and your latest learning activity will appear here."}
+              </p>
+            </div>
+            <Link
+              className="continue-learning-action"
+              to={studentSummary?.lastAccessedLesson
+                ? `/learn?lesson=${encodeURIComponent(studentSummary.lastAccessedLesson.lessonId)}`
+                : "/learn"}
+            >
+              {studentSummary?.lastAccessedLesson ? "Continue Lesson →" : "Explore Lessons →"}
+            </Link>
+          </section>
           <section className="dashboard-activity dashboard-card">
             <div className="dashboard-activity-heading">
               <div>

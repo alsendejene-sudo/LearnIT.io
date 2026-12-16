@@ -423,12 +423,28 @@ const api = {
     const uniqueLessons = new Set(
       completedLessons.map((item) => item.referenceId ?? item.lessonId ?? item.id)
     );
+    const lastLessonRecord = [...records]
+      .filter((item) => item.type === "lesson_accessed")
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt || b.updatedAt || 0) -
+          new Date(a.createdAt || a.updatedAt || 0)
+      )[0];
 
     return {
       enrolledCourses: enrollments.length,
       lessonsCompleted: uniqueLessons.size,
       quizzesCompleted: quizAttempts.length,
       averageQuizScore,
+      lastAccessedLesson: lastLessonRecord
+        ? {
+            lessonId: lastLessonRecord.lessonId,
+            lessonTitle: lastLessonRecord.lessonTitle || "Your lesson",
+            language: lastLessonRecord.language || "Language lesson",
+            description: lastLessonRecord.description || "Continue your learning journey.",
+            createdAt: lastLessonRecord.createdAt || lastLessonRecord.updatedAt,
+          }
+        : null,
       recentActivity: [...records]
         .sort(
           (a, b) =>

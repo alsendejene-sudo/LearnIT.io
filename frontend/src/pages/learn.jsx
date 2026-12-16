@@ -1,6 +1,7 @@
 import api from "../services/api.js";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
-import { useState } from "react";
 
 const lessons = [
   {
@@ -57,24 +58,53 @@ const gameQuestions = [
   { word: "Merci", answer: "Thank you", choices: ["Thank you", "Good night", "Please"] },
 ];
 
-function readStorage(key, fallback) {
+function getStudentLearningState(user) {
+  if (!user?.id || user.role?.toLowerCase() !== "student") {
+    return { completed: [], learned: [] };
+  }
+
   try {
-    const saved = localStorage.getItem(key);
-    return saved ? JSON.parse(saved) : fallback;
+    const records = api.getProgress(user.id);
+    return {
+      completed: [...new Set(
+        records
+          .filter((record) => record.type === "lesson_completed")
+          .map((record) => Number(record.lessonId))
+          .filter(Number.isFinite)
+      )],
+      learned: [...new Set(
+        records
+          .filter((record) => record.type === "word_learned")
+          .map((record) => record.word)
+          .filter(Boolean)
+      )],
+    };
   } catch {
-    return fallback;
+    return { completed: [], learned: [] };
   }
 }
 
 function Learn() {
-  
+  const { user } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selectedLessonId = Number(searchParams.get("lesson"));
+  const selectedLesson = lessons.find((lesson) => lesson.id === selectedLessonId);
+
   const [completed, setCompleted] = useState(() =>
-    readStorage("langolearning_completed_lessons", [])
+    getStudentLearningState(user).completed
   );
 
   const [learned, setLearned] = useState(() =>
-    readStorage("langolearning_learned_words", [])
+    getStudentLearningState(user).learned
   );
+
+  // Reload learning state whenever the signed-in account changes. Progress is
+  // read from API records that include studentId, never from shared keys.
+  useEffect(() => {
+    const studentState = getStudentLearningState(user);
+    setCompleted(studentState.completed);
+    setLearned(studentState.learned);
+  }, [user?.id]);
 
   const [cardIndex, setCardIndex] = useState(0);
   const [showMeaning, setShowMeaning] = useState(false);
@@ -87,6 +117,17 @@ function Learn() {
   const currentCard = vocabulary[cardIndex];
   const currentQuestion = gameQuestions[questionIndex];
 
+ function openLesson(lesson) {
+  api.updateProgress({
+    type: "lesson_accessed",
+    lessonId: lesson.id,
+    lessonTitle: lesson.title,
+    language: lesson.language,
+    description: lesson.description,
+  });
+  setSearchParams({ lesson: String(lesson.id) });
+ }
+
  function completeLesson(id) {
   if (completed.includes(id)) return;
 
@@ -98,13 +139,7 @@ function Learn() {
     lessonTitle: lesson.title,
   });
 
-  const updated = [...completed, id];
-  setCompleted(updated);
-
-  localStorage.setItem(
-    "langolearning_completed_lessons",
-    JSON.stringify(updated)
-  );
+  setCompleted((current) => [...current, id]);
 }
 
  function markLearned(word) {
@@ -115,13 +150,7 @@ function Learn() {
     word,
   });
 
-  const updated = [...learned, word];
-  setLearned(updated);
-
-  localStorage.setItem(
-    "langolearning_learned_words",
-    JSON.stringify(updated)
-  );
+  setLearned((current) => [...current, word]);
 }
 
   function nextCard() {
@@ -167,12 +196,44 @@ function Learn() {
         </div>
       </section>
 
-      <section className="learn-section">
-        <h2>Available Lessons</h2>
-        <p>Choose a lesson and start learning.</p>
+      {selectedLesson && (
+        <section className="learn-section lesson-detail-card" aria-labelledby="active-lesson-title">
+          <button
+            type="button"
+            className="lesson-back-button"
+            onClick={() => setSearchParams({})}
+          >
+            ← All lessons
+          </button>
+          <p className="lesson-language-label">{selectedLesson.language}</p>
+          <h2 id="active-lesson-title">{selectedLesson.title}</h2>
+          <p>{selectedLesson.description}</p>
+          <h3>Lesson vocabulary</h3>
+          <ul className="lesson-detail-words">
+            {selectedLesson.words.map(([word, meaning]) => (
+              <li key={word}>
+                <strong>{word}</strong>
+                <span>{meaning}</span>
+              </li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            onClick={() => completeLesson(selectedLesson.id)}
+            disabled={completed.includes(selectedLesson.id)}
+          >
+            {completed.includes(selectedLesson.id) ? "Lesson completed ✓" : "Mark lesson as complete"}
+          </button>
+        </section>
+      )}
 
-        <div className="lesson-grid">
-          {lessons.map((lesson) => {
+      {!selectedLesson && (
+        <section className="learn-section">
+          <h2>Available Lessons</h2>
+          <p>Choose a lesson and start learning.</p>
+
+          <div className="lesson-grid">
+            {lessons.map((lesson) => {
             const isCompleted = completed.includes(lesson.id);
 
             return (
@@ -191,16 +252,16 @@ function Learn() {
 
                 <button
                   type="button"
-                  onClick={() => completeLesson(lesson.id)}
-                  disabled={isCompleted}
+                  onClick={() => openLesson(lesson)}
                 >
-                  {isCompleted ? "Completed ✓" : "Complete Lesson"}
+                  {isCompleted ? "Review Lesson →" : "Start Lesson →"}
                 </button>
               </article>
             );
-          })}
-        </div>
-      </section>
+            })}
+          </div>
+        </section>
+      )}
 
       <section className="learn-section">
         <h2>Vocabulary Practice</h2>
