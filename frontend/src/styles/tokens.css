@@ -1,0 +1,125 @@
+
+/* =========================================
+   LANGOLEARNING — DESIGN SYSTEM 3.0
+   MIDNIGHT NEON
+========================================= */
+
+:root {
+  color-scheme: dark;
+
+  /* BRAND */
+  --color-primary: #0b0818;
+  --color-accent: #a855f7;
+  --color-highlight: #dfff72;
+
+  /* BACKGROUNDS */
+  --color-background: #090713;
+  --color-surface: #151126;
+  --color-surface-raised: #201936;
+  --color-surface-hover: #2b2045;
+
+  /* TEXT */
+  --color-text: #f7f2ff;
+  --color-on-primary: #ffffff;
+  --color-muted: #aaa0bd;
+
+  /* BORDERS */
+  --color-border: #34264d;
+  --color-border-glow: rgba(168, 85, 247, 0.45);
+
+  /* EFFECTS */
+  --shadow-card: 0 12px 35px rgba(0, 0, 0, 0.35);
+  --shadow-glow: 0 0 25px rgba(168, 85, 247, 0.2);
+  --shadow-lime: 0 0 22px rgba(223, 255, 114, 0.18);
+
+  --gradient-brand: linear-gradient(135deg, #a855f7, #7135c9);
+  --gradient-dark: linear-gradient(145deg, #151126, #090713);
+  --gradient-highlight: linear-gradient(135deg, #eaff91, #c7ed52);
+
+  /* TYPOGRAPHY */
+  --font-heading: Arial, sans-serif;
+  --font-body: Arial, sans-serif;
+
+  /* SPACING */
+  --spacing-1: 8px;
+  --spacing-2: 16px;
+  --spacing-3: 24px;
+  --spacing-4: 32px;
+  --spacing-5: 48px;
+  --spacing-6: 64px;
+
+  /* SHAPE */
+  --radius: 24px;
+  --radius-small: 12px;
+  --radius-medium: 18px;
+  --radius-large: 32px;
+  --radius-pill: 999px;
+
+  /* MOTION */
+  --transition-fast: 0.18s ease;
+  --transition-normal: 0.3s ease;
+}
+
+/* =========================================
+   DARK MODE
+========================================= */
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-primary: #0b0818;
+  --color-accent: #a855f7;
+  --color-highlight: #dfff72;
+
+  --color-background: #090713;
+  --color-surface: #151126;
+  --color-surface-raised: #201936;
+  --color-surface-hover: #2b2045;
+
+  --color-text: #f7f2ff;
+  --color-on-primary: #ffffff;
+  --color-muted: #aaa0bd;
+
+  --color-border: #34264d;
+  --color-border-glow: rgba(168, 85, 247, 0.45);
+
+  --shadow-card: 0 12px 35px rgba(0, 0, 0, 0.35);
+  --shadow-glow: 0 0 25px rgba(168, 85, 247, 0.2);
+  --shadow-lime: 0 0 22px rgba(223, 255, 114, 0.18);
+
+  --gradient-brand: linear-gradient(135deg, #a855f7, #7135c9);
+  --gradient-dark: linear-gradient(145deg, #151126, #090713);
+  --gradient-highlight: linear-gradient(135deg, #eaff91, #c7ed52);
+}
+
+/* =========================================
+   LIGHT MODE
+========================================= */
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --color-primary: #171331;
+  --color-accent: #8950bd;
+  --color-highlight: #d9ef79;
+
+  --color-background: #f1eef6;
+  --color-surface: #ffffff;
+  --color-surface-raised: #f8f5fc;
+  --color-surface-hover: #eee7f8;
+
+  --color-text: #171331;
+  --color-on-primary: #ffffff;
+  --color-muted: #706b7e;
+
+  --color-border: #ded5e9;
+  --color-border-glow: rgba(137, 80, 189, 0.25);
+
+  --shadow-card: 0 10px 30px rgba(32, 20, 55, 0.08);
+  --shadow-glow: 0 0 20px rgba(137, 80, 189, 0.1);
+  --shadow-lime: 0 0 18px rgba(180, 210, 80, 0.12);
+
+  --gradient-brand: linear-gradient(135deg, #8950bd, #6336a0);
+  --gradient-dark: linear-gradient(145deg, #ffffff, #f1eef6);
+  --gradient-highlight: linear-gradient(135deg, #eaff91, #d9ef79);
+}
