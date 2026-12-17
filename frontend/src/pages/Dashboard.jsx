@@ -16,6 +16,7 @@ const dashboardData = {
       ["Continue Learning", "Pick up where you left off.", "/learn", "Start Learning →"],
       ["AI Language Tutor", "Practise languages with your AI tutor.", "/aitutor", "Meet Your Tutor →"],
       ["My Courses", "Browse published courses and manage your enrollments.", "/courses", "View Courses →"],
+      ["Quiz Centre", "Test what you have learned and review your results.", "/quizzes", "Take a Quiz →"],
       ["Practice", "Build vocabulary and improve your skills.", "/learn", "Practice Now →"],
     ],
   },

@@ -8,6 +8,7 @@ import Register from "../pages/Register.jsx";
 import Dashboard from "../pages/Dashboard.jsx";
 import Learn from "../pages/learn.jsx";
 import Courses from "../pages/Courses.jsx";
+import Quizzes from "../pages/Quizzes.jsx";
 import AITutor from "../pages/aitutor.jsx";
 import NotFound from "../pages/NotFound.jsx";
 
@@ -47,6 +48,15 @@ function AppRoutes() {
             element={
               <ProtectedRoute>
                 <Courses />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/quizzes"
+            element={
+              <ProtectedRoute>
+                <Quizzes />
               </ProtectedRoute>
             }
           />

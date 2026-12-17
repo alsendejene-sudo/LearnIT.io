@@ -371,6 +371,126 @@ const api = {
     return true;
   },
 
+  // STUDENT QUIZ EXPERIENCE
+
+  getAvailableQuizzes() {
+    const student = requireRole("student");
+    const enrolledCourseIds = new Set(
+      this.getStudentEnrollments().map((item) => String(item.courseId))
+    );
+    const publishedCourses = new Map(
+      this.getAvailableCourses().map((course) => [String(course.id), course])
+    );
+
+    return readData(QUIZZES_KEY)
+      .filter((quiz) => {
+        const courseId = String(quiz.courseId ?? "");
+        const status = String(quiz.status || "published").toLowerCase();
+        return (
+          courseId &&
+          enrolledCourseIds.has(courseId) &&
+          publishedCourses.has(courseId) &&
+          !["draft", "pending", "unpublished", "rejected"].includes(status)
+        );
+      })
+      .map((quiz) => ({
+        ...quiz,
+        courseTitle: publishedCourses.get(String(quiz.courseId))?.title ||
+          publishedCourses.get(String(quiz.courseId))?.name || "Your course",
+      }));
+  },
+
+  getStudentQuizAttempts() {
+    const student = requireRole("student");
+    return this.getProgress(student.id)
+      .filter((record) => record.type === "quiz_completed")
+      .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+  },
+
+  getQuizForStudent(quizId) {
+    const quiz = this.getAvailableQuizzes().find(
+      (item) => String(item.id) === String(quizId)
+    );
+    if (!quiz) throw new Error("This quiz is not available in your enrolled courses.");
+    return quiz;
+  },
+
+  submitQuizAttempt(quizId, selectedAnswers) {
+    requireRole("student");
+    const quiz = this.getQuizForStudent(quizId);
+    const questions = Array.isArray(quiz.questions) ? quiz.questions : [];
+
+    if (questions.length === 0) {
+      throw new Error("This quiz does not contain any questions yet.");
+    }
+
+    const responses = questions.map((question, index) => {
+      const options = question.options || question.choices || question.answers || [];
+      if (!Array.isArray(options) || options.length < 2) {
+        throw new Error(`Question ${index + 1} needs at least two answer options.`);
+      }
+
+      const selectedIndex = Number(selectedAnswers?.[index]);
+      if (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex >= options.length) {
+        throw new Error(`Please answer question ${index + 1} before submitting.`);
+      }
+
+      const optionText = (option) => {
+        if (option && typeof option === "object") {
+          return String(option.text ?? option.label ?? option.value ?? option.id ?? "");
+        }
+        return String(option);
+      };
+      const correctValue = question.correctAnswer ?? question.answer ??
+        question.correctOption ?? question.correctIndex;
+
+      if (correctValue === undefined || correctValue === null) {
+        throw new Error(`Question ${index + 1} is missing its correct answer.`);
+      }
+
+      let correctIndex = -1;
+      if (Number.isInteger(Number(correctValue)) && String(correctValue).trim() !== "" &&
+          Number(correctValue) >= 0 && Number(correctValue) < options.length) {
+        correctIndex = Number(correctValue);
+      } else {
+        correctIndex = options.findIndex(
+          (option) => optionText(option).trim().toLowerCase() === String(correctValue).trim().toLowerCase()
+        );
+      }
+
+      if (correctIndex < 0) {
+        throw new Error(`Question ${index + 1} has an invalid correct answer.`);
+      }
+
+      const questionText = question.question ?? question.prompt ?? question.text ?? `Question ${index + 1}`;
+      return {
+        question: String(questionText),
+        options: options.map(optionText),
+        selectedIndex,
+        selectedAnswer: optionText(options[selectedIndex]),
+        correctIndex,
+        correctAnswer: optionText(options[correctIndex]),
+        isCorrect: selectedIndex === correctIndex,
+        explanation: question.explanation || "",
+      };
+    });
+
+    const score = responses.filter((response) => response.isCorrect).length;
+    const maxScore = responses.length;
+    const percentage = Math.round((score / maxScore) * 100);
+
+    return this.updateProgress({
+      type: "quiz_completed",
+      quizId: quiz.id,
+      courseId: quiz.courseId,
+      title: quiz.title || quiz.name || "Quiz",
+      score,
+      maxScore,
+      percentage,
+      responses,
+    });
+  },
+
   // QUIZ MANAGEMENT
 
   getQuizzes(courseId = null) {
