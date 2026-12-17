@@ -166,6 +166,102 @@ const api = {
     return readData(COURSES_KEY);
   },
 
+  // STUDENT COURSE ENROLLMENT
+
+  getAvailableCourses() {
+    return this.getCourses().filter(
+      (course) => String(course.status || "").toLowerCase() === "published"
+    );
+  },
+
+  getStudentEnrollments() {
+    const student = requireRole("student");
+    return readData(ENROLLMENTS_KEY).filter(
+      (enrollment) => enrollment.studentId === student.id
+    );
+  },
+
+  enrollInCourse(courseId) {
+    const student = requireRole("student");
+    const course = this.getAvailableCourses().find(
+      (item) => String(item.id) === String(courseId)
+    );
+
+    if (!course) {
+      throw new Error("This course is not available for enrollment.");
+    }
+
+    const enrollments = readData(ENROLLMENTS_KEY);
+    const existingEnrollment = enrollments.find(
+      (item) => item.studentId === student.id && String(item.courseId) === String(courseId)
+    );
+
+    if (existingEnrollment) return existingEnrollment;
+
+    const enrollment = {
+      id: createId(),
+      studentId: student.id,
+      courseId: course.id,
+      enrolledAt: new Date().toISOString(),
+      status: "active",
+    };
+
+    enrollments.push(enrollment);
+    saveData(ENROLLMENTS_KEY, enrollments);
+    return enrollment;
+  },
+
+  getStudentCourses() {
+    const student = requireRole("student");
+    const coursesById = new Map(
+      this.getAvailableCourses().map((course) => [String(course.id), course])
+    );
+    const records = this.getProgress(student.id);
+
+    return this.getStudentEnrollments()
+      .map((enrollment) => {
+        const course = coursesById.get(String(enrollment.courseId));
+        if (!course) return null;
+
+        const courseLessons = Array.isArray(course.lessons) ? course.lessons : [];
+        const declaredLessonIds = Array.isArray(course.lessonIds)
+          ? course.lessonIds.map(String)
+          : courseLessons
+              .map((lesson) => lesson && typeof lesson === "object" ? lesson.id : lesson)
+              .filter((id) => id !== undefined && id !== null)
+              .map(String);
+        const totalLessons = declaredLessonIds.length ||
+          (Number.isFinite(Number(course.lessonCount)) ? Number(course.lessonCount) : 0);
+
+        const matchingCompletions = records.filter((record) => {
+          if (record.type !== "lesson_completed") return false;
+          if (String(record.courseId) === String(course.id)) return true;
+          const lessonReference = record.lessonId ?? record.referenceId;
+          return declaredLessonIds.length > 0 && declaredLessonIds.includes(String(lessonReference));
+        });
+        const completedLessonIds = new Set(
+          matchingCompletions.map((record) => String(record.lessonId ?? record.referenceId ?? record.id))
+        );
+        const completedLessons = Math.min(completedLessonIds.size, totalLessons || completedLessonIds.size);
+        const progressPercent = totalLessons > 0
+          ? Math.min(100, Math.round((completedLessons / totalLessons) * 100))
+          : null;
+
+        return {
+          ...course,
+          enrollment,
+          progress: {
+            completedLessons,
+            totalLessons,
+            percent: progressPercent,
+            available: totalLessons > 0,
+          },
+        };
+      })
+      .filter(Boolean)
+      .sort((a, b) => new Date(b.enrollment.enrolledAt) - new Date(a.enrollment.enrolledAt));
+  },
+
   createCourse(courseData) {
     const user = requireRole("teacher", "admin");
 
@@ -397,9 +493,7 @@ const api = {
     const records = getLearningRecords().filter(
       (item) => item.studentId === user.id
     );
-    const enrollments = readData(ENROLLMENTS_KEY).filter(
-      (item) => item.studentId === user.id
-    );
+    const enrollments = this.getStudentEnrollments();
 
     const completedLessons = records.filter(
       (item) => item.type === "lesson_completed"

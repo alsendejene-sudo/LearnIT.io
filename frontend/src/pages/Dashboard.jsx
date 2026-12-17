@@ -15,7 +15,7 @@ const dashboardData = {
     cards: [
       ["Continue Learning", "Pick up where you left off.", "/learn", "Start Learning →"],
       ["AI Language Tutor", "Practise languages with your AI tutor.", "/aitutor", "Meet Your Tutor →"],
-      ["My Courses", "Explore your language-learning activities.", "/learn", "View Courses →"],
+      ["My Courses", "Browse published courses and manage your enrollments.", "/courses", "View Courses →"],
       ["Practice", "Build vocabulary and improve your skills.", "/learn", "Practice Now →"],
     ],
   },
@@ -79,6 +79,7 @@ function Dashboard() {
   const [studentSummary, setStudentSummary] = useState(null);
   const [summaryError, setSummaryError] = useState("");
   const [recommendations, setRecommendations] = useState([]);
+  const [studentCourses, setStudentCourses] = useState([]);
 
   useEffect(() => {
     if (role !== "student") return;
@@ -86,10 +87,12 @@ function Dashboard() {
     try {
       setStudentSummary(api.getStudentLearningSummary());
       setRecommendations(buildStudentRecommendations(api.getProgress(user.id)));
+      setStudentCourses(api.getStudentCourses());
       setSummaryError("");
     } catch (error) {
       setSummaryError(error.message || "Unable to load your learning summary.");
       setRecommendations([]);
+      setStudentCourses([]);
     }
   }, [role, user?.id]);
 
@@ -201,6 +204,35 @@ function Dashboard() {
                 <h3>You've completed every available lesson!</h3>
                 <p>More learning activities can be added as new lessons become available.</p>
                 <Link to="/learn">Review your lessons →</Link>
+              </div>
+            )}
+          </section>
+
+          <section className="dashboard-enrolled-courses" aria-labelledby="dashboard-courses-title">
+            <div className="dashboard-activity-heading">
+              <div>
+                <p className="dashboard-eyebrow">YOUR LEARNING PATH</p>
+                <h2 id="dashboard-courses-title">My Courses</h2>
+              </div>
+              <Link to="/courses">Browse courses →</Link>
+            </div>
+            {studentCourses.length > 0 ? (
+              <div className="dashboard-course-preview-grid">
+                {studentCourses.slice(0, 3).map((course) => (
+                  <article className="dashboard-card dashboard-course-preview" key={course.id}>
+                    <p>{course.language || course.targetLanguage || "Language course"}</p>
+                    <h3>{course.title || course.name || "Untitled course"}</h3>
+                    <span>{course.progress?.available
+                      ? `${course.progress.percent}% complete`
+                      : "Enrolled"}</span>
+                    <Link to="/courses">View course →</Link>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="dashboard-card dashboard-courses-empty">
+                <p>You haven't enrolled in a course yet.</p>
+                <Link to="/courses">Explore published courses →</Link>
               </div>
             )}
           </section>
