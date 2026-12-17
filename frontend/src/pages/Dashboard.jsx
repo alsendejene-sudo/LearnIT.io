@@ -5,7 +5,6 @@ import { useAuth } from "../context/AuthContext.jsx";
 import WordOfTheDay from "../components/features/wordoftheday.jsx";
 import ProgressTracker from "../components/features/progresstracker.jsx";
 import api from "../services/api.js";
-import { buildStudentRecommendations } from "../utils/learningRecommendations.js";
 
 const dashboardData = {
   student: {
@@ -13,11 +12,10 @@ const dashboardData = {
     welcome: "Ready to continue your learning journey?",
     stats: [],
     cards: [
-      ["Continue Learning", "Pick up where you left off.", "/learn", "Start Learning →"],
+      ["Continue Learning", "Open one of your enrolled courses.", "/courses", "Open My Courses →"],
       ["AI Language Tutor", "Practise languages with your AI tutor.", "/aitutor", "Meet Your Tutor →"],
       ["My Courses", "Browse published courses and manage your enrollments.", "/courses", "View Courses →"],
       ["Quiz Centre", "Test what you have learned and review your results.", "/quizzes", "Take a Quiz →"],
-      ["Practice", "Build vocabulary and improve your skills.", "/learn", "Practice Now →"],
     ],
   },
 
@@ -79,7 +77,6 @@ function Dashboard() {
   const data = dashboardData[role] || dashboardData.student;
   const [studentSummary, setStudentSummary] = useState(null);
   const [summaryError, setSummaryError] = useState("");
-  const [recommendations, setRecommendations] = useState([]);
   const [studentCourses, setStudentCourses] = useState([]);
 
   useEffect(() => {
@@ -87,12 +84,10 @@ function Dashboard() {
 
     try {
       setStudentSummary(api.getStudentLearningSummary());
-      setRecommendations(buildStudentRecommendations(api.getProgress(user.id)));
       setStudentCourses(api.getStudentCourses());
       setSummaryError("");
     } catch (error) {
       setSummaryError(error.message || "Unable to load your learning summary.");
-      setRecommendations([]);
       setStudentCourses([]);
     }
   }, [role, user?.id]);
@@ -158,55 +153,19 @@ function Dashboard() {
           </section>
           <section className="continue-learning-card dashboard-card">
             <div className="continue-learning-copy">
-              <p className="dashboard-eyebrow">PICK UP WHERE YOU LEFT OFF</p>
-              <h2>{studentSummary?.lastAccessedLesson?.lessonTitle || "Ready for your first lesson?"}</h2>
-              <p>
-                {studentSummary?.lastAccessedLesson
-                  ? `${studentSummary.lastAccessedLesson.language} · ${studentSummary.lastAccessedLesson.description}`
-                  : "Choose a lesson and your latest learning activity will appear here."}
-              </p>
+              <p className="dashboard-eyebrow">YOUR LEARNING PATH</p>
+              <h2>{studentCourses.length === 1
+                ? (studentCourses[0].title || studentCourses[0].name || "Your enrolled course")
+                : studentCourses.length > 1
+                  ? "Choose a course to continue"
+                  : "Ready to start learning?"}</h2>
+              <p>{studentCourses.length > 0
+                ? "Continue with a course you have enrolled in. Your learning space will stay focused on that course."
+                : "Browse available courses and enroll to begin your learning journey."}</p>
             </div>
-            <Link
-              className="continue-learning-action"
-              to={studentSummary?.lastAccessedLesson
-                ? `/learn?lesson=${encodeURIComponent(studentSummary.lastAccessedLesson.lessonId)}`
-                : "/learn"}
-            >
-              {studentSummary?.lastAccessedLesson ? "Continue Lesson →" : "Explore Lessons →"}
+            <Link className="continue-learning-action" to="/courses">
+              {studentCourses.length > 0 ? "Open My Courses →" : "Explore Courses →"}
             </Link>
-          </section>
-          <section className="recommended-learning-section" aria-labelledby="recommended-learning-title">
-            <div className="recommended-learning-heading">
-              <div>
-                <p className="dashboard-eyebrow">YOUR NEXT STEPS</p>
-                <h2 id="recommended-learning-title">Recommended Learning</h2>
-                <p>Suggestions based on your lesson history.</p>
-              </div>
-            </div>
-
-            {recommendations.length > 0 ? (
-              <div className="recommended-learning-grid">
-                {recommendations.map((lesson, index) => (
-                  <article className="dashboard-card recommended-learning-card" key={lesson.id}>
-                    <div className="recommended-learning-card-topline">
-                      <span>{lesson.language}</span>
-                      <span>{index === 0 ? "Next up" : "Also recommended"}</span>
-                    </div>
-                    <h3>{lesson.title}</h3>
-                    <p>{lesson.description}</p>
-                    <Link to={`/learn?lesson=${encodeURIComponent(lesson.id)}`}>
-                      Start lesson →
-                    </Link>
-                  </article>
-                ))}
-              </div>
-            ) : (
-              <div className="dashboard-card recommended-learning-empty">
-                <h3>You've completed every available lesson!</h3>
-                <p>More learning activities can be added as new lessons become available.</p>
-                <Link to="/learn">Review your lessons →</Link>
-              </div>
-            )}
           </section>
 
           <section className="dashboard-enrolled-courses" aria-labelledby="dashboard-courses-title">
@@ -244,7 +203,7 @@ function Dashboard() {
                 <p className="dashboard-eyebrow">KEEP YOUR MOMENTUM</p>
                 <h2>Recent learning activity</h2>
               </div>
-              <Link to="/learn">Go to learning →</Link>
+              <Link to="/courses">View My Courses →</Link>
             </div>
             {studentSummary?.recentActivity?.length ? (
               <ul className="dashboard-activity-list">

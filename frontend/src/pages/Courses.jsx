@@ -67,7 +67,12 @@ function CourseCard({ course, enrolled, onEnroll, enrolling }) {
       )}
 
       {enrolled ? (
-        <Link className="course-card-action" to="/learn">Open Learning Centre →</Link>
+        <Link
+  className="course-card-action"
+  to={`/courses/${course.id}`}
+>
+  Open Course →
+</Link>
       ) : (
         <button
           className="course-card-action course-enroll-button"

@@ -1,4 +1,7 @@
-
+import {
+  SPANISH_A1_COURSE,
+  SPANISH_A1_LESSONS,
+} from "../data/spanishA1.js";
 const USERS_KEY = "langolearning_users";
 const CURRENT_USER_KEY = "langolearning_current_user";
 const COURSES_KEY = "langolearning_courses";
@@ -169,10 +172,24 @@ const api = {
   // STUDENT COURSE ENROLLMENT
 
   getAvailableCourses() {
-    return this.getCourses().filter(
-      (course) => String(course.status || "").toLowerCase() === "published"
-    );
-  },
+  const builtInCourse = {
+    ...SPANISH_A1_COURSE,
+    status: "published",
+    source: "builtin",
+    lessonCount: SPANISH_A1_LESSONS.length,
+  };
+
+  const teacherCourses = this.getCourses().filter(
+    (course) => String(course.status || "").toLowerCase() === "published"
+  );
+
+  return [
+    builtInCourse,
+    ...teacherCourses.filter(
+      (course) => String(course.id) !== String(builtInCourse.id)
+    ),
+  ];
+},
 
   getStudentEnrollments() {
     const student = requireRole("student");

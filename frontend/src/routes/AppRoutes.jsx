@@ -1,19 +1,24 @@
 
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import Home from "../pages/Home.jsx";
 import About from "../pages/About.jsx";
 import Login from "../pages/Login.jsx";
 import Register from "../pages/Register.jsx";
 import Dashboard from "../pages/Dashboard.jsx";
-import Learn from "../pages/learn.jsx";
 import Courses from "../pages/Courses.jsx";
 import Quizzes from "../pages/Quizzes.jsx";
 import AITutor from "../pages/aitutor.jsx";
 import NotFound from "../pages/NotFound.jsx";
+import CourseDetail from "../pages/CourseDetail.jsx";
 
-import { AuthProvider } from "../context/AuthContext.jsx";
+import { AuthProvider, useAuth } from "../context/AuthContext.jsx";
 import ProtectedRoute from "../components/ProjectedRoute.jsx";
+
+function LearningRouteRedirect() {
+  const { user } = useAuth();
+  return <Navigate to={user?.role?.toLowerCase() === "student" ? "/courses" : "/dashboard"} replace />;
+}
 
 function AppRoutes() {
   return (
@@ -34,11 +39,12 @@ function AppRoutes() {
             }
           />
 
+          {/* Keep old /learn links working, but send students to their enrolled courses. */}
           <Route
             path="/learn"
             element={
               <ProtectedRoute>
-                <Learn />
+                <LearningRouteRedirect />
               </ProtectedRoute>
             }
           />
@@ -52,6 +58,23 @@ function AppRoutes() {
             }
           />
 
+<Route
+  path="/courses/:courseId"
+  element={
+    <ProtectedRoute>
+      <CourseDetail />
+    </ProtectedRoute>
+  }
+/>
+
+<Route
+  path="/courses/:courseId/lessons/:lessonId"
+  element={
+    <ProtectedRoute>
+      <CourseDetail />
+    </ProtectedRoute>
+  }
+/>
           <Route
             path="/quizzes"
             element={
