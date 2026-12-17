@@ -15,6 +15,7 @@ function CourseDetail() {
 
   const [course, setCourse] = useState(null);
   const [completedIds, setCompletedIds] = useState([]);
+  const [quizCompletedIds, setQuizCompletedIds] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedAnswer, setSelectedAnswer] = useState(null);
@@ -55,6 +56,16 @@ function CourseDetail() {
         .map((record) => String(record.lessonId));
 
       setCompletedIds([...new Set(completed)]);
+
+      const completedQuizzes = records
+  .filter(
+    (record) =>
+      record.type === "quiz_completed" &&
+      String(record.courseId) === String(courseId)
+  )
+  .map((record) => String(record.quizId));
+
+setQuizCompletedIds([...new Set(completedQuizzes)]);
     } catch (err) {
       setError(err.message || "Unable to load this course.");
     } finally {
@@ -251,14 +262,23 @@ function CourseDetail() {
             )}
           </section>
 
-          <button
-            type="button"
-            className="course-complete-button"
-            onClick={completeLesson}
-            disabled={isCompleted}
-          >
-            {isCompleted ? "Lesson completed ✓" : "Mark Lesson as Complete"}
-          </button>
+          <div className="course-action-buttons">
+  <button
+    type="button"
+    className="course-complete-button"
+    onClick={completeLesson}
+    disabled={isCompleted}
+  >
+    {isCompleted ? "Lesson completed ✓" : "Mark Lesson as Complete"}
+  </button>
+
+  <Link
+    to={`/quizzes?quiz=builtin-quiz-${lesson.id}`}
+    className="course-quiz-button"
+  >
+    Take Lesson Quiz →
+  </Link>
+</div>
 
           <div className="course-lesson-navigation">
             {(() => {
@@ -353,7 +373,19 @@ function CourseDetail() {
                         </span>
                         <div>
                           <strong>{item.title}</strong>
-                          <small>{item.durationMinutes} minutes</small>
+<small>{item.durationMinutes} minutes</small>
+
+<span
+  className={
+    quizCompletedIds.includes(`builtin-quiz-${item.id}`)
+      ? "course-quiz-status completed"
+      : "course-quiz-status"
+  }
+>
+  {quizCompletedIds.includes(`builtin-quiz-${item.id}`)
+    ? "Quiz completed ✓"
+    : "Quiz not attempted"}
+</span>
                         </div>
                       </div>
 

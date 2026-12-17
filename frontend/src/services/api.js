@@ -390,19 +390,44 @@ const api = {
 
   // STUDENT QUIZ EXPERIENCE
 
+
   getAvailableQuizzes() {
     const student = requireRole("student");
+
     const enrolledCourseIds = new Set(
       this.getStudentEnrollments().map((item) => String(item.courseId))
     );
+
     const publishedCourses = new Map(
-      this.getAvailableCourses().map((course) => [String(course.id), course])
+      this.getAvailableCourses().map((course) => [
+        String(course.id),
+        course,
+      ])
     );
 
-    return readData(QUIZZES_KEY)
+    // Built-in Spanish A1 quizzes
+    const spanishQuizzes = SPANISH_A1_LESSONS.map((lesson) => ({
+      id: `builtin-quiz-${lesson.id}`,
+      courseId: SPANISH_A1_COURSE.id,
+      courseTitle: SPANISH_A1_COURSE.title,
+      title: `${lesson.title} Quiz`,
+      description: `Test what you've learned in ${lesson.title}.`,
+      difficulty: "A1 Beginner",
+      status: "published",
+      source: "builtin",
+      lessonId: lesson.id,
+      questions: lesson.quiz.map((question) => ({
+        ...question,
+        explanation: question.explanation || "",
+      })),
+    }));
+
+    // Keep teacher-created quizzes
+    const teacherQuizzes = readData(QUIZZES_KEY)
       .filter((quiz) => {
         const courseId = String(quiz.courseId ?? "");
         const status = String(quiz.status || "published").toLowerCase();
+
         return (
           courseId &&
           enrolledCourseIds.has(courseId) &&
@@ -412,10 +437,21 @@ const api = {
       })
       .map((quiz) => ({
         ...quiz,
-        courseTitle: publishedCourses.get(String(quiz.courseId))?.title ||
-          publishedCourses.get(String(quiz.courseId))?.name || "Your course",
+        courseTitle:
+          publishedCourses.get(String(quiz.courseId))?.title ||
+          publishedCourses.get(String(quiz.courseId))?.name ||
+          "Your course",
       }));
+
+    const availableSpanishQuizzes = enrolledCourseIds.has(
+      String(SPANISH_A1_COURSE.id)
+    )
+      ? spanishQuizzes
+      : [];
+
+    return [...availableSpanishQuizzes, ...teacherQuizzes];
   },
+
 
   getStudentQuizAttempts() {
     const student = requireRole("student");
