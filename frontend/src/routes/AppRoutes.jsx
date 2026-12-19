@@ -11,6 +11,7 @@ import Quizzes from "../pages/Quizzes.jsx";
 import AITutor from "../pages/aitutor.jsx";
 import NotFound from "../pages/NotFound.jsx";
 import CourseDetail from "../pages/CourseDetail.jsx";
+import BasketChallenge from "../pages/BasketChallenge.jsx";
 
 import { AuthProvider, useAuth } from "../context/AuthContext.jsx";
 import ProtectedRoute from "../components/ProjectedRoute.jsx";
@@ -75,6 +76,15 @@ function AppRoutes() {
     </ProtectedRoute>
   }
 />
+          <Route
+            path="/courses/:courseId/lessons/:lessonId/basket"
+            element={
+              <ProtectedRoute>
+                <BasketChallenge />
+              </ProtectedRoute>
+            }
+          />
+
           <Route
             path="/quizzes"
             element={

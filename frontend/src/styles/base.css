@@ -2310,3 +2310,67 @@ h6 {
   color: #dfff72;
   font-weight: 600;
 }
+
+/* BASKET CHALLENGE */
+.basket-page { padding-bottom: 4rem; }
+.basket-page-header { margin-bottom: 1.5rem; }
+.basket-page-header h1 { margin: .35rem 0; }
+.basket-page-header > p:last-child { color: var(--color-muted); }
+.basket-panel {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid rgba(168, 85, 247, .25);
+  border-radius: 18px;
+  background: #151126;
+}
+.basket-game-meta { display: flex; justify-content: space-between; gap: 1rem; color: #c8bdd9; }
+.basket-game-meta strong { color: #dfff72; }
+.basket-progress-track { height: 8px; margin: 1rem 0 2rem; overflow: hidden; border-radius: 20px; background: #201936; }
+.basket-progress-track > div { height: 100%; border-radius: inherit; background: #dfff72; transition: width .25s ease; }
+.basket-prompt-label { color: #c8bdd9; text-align: center; }
+.basket-spanish-word { margin: .7rem 0 .25rem; color: #dfff72; text-align: center; font-size: clamp(2rem, 6vw, 3rem); }
+.basket-pronunciation { color: #aaa0bd; text-align: center; font-size: .9rem; }
+.basket-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; margin: 1.7rem 0; }
+.basket-choice { min-height: 72px; padding: 1rem; border: 1px solid rgba(168, 85, 247, .4); border-radius: 12px; background: #201936; color: #f7f2ff; font: inherit; font-weight: 600; cursor: pointer; transition: border-color .2s ease, transform .2s ease, background .2s ease; }
+.basket-choice:hover:not(:disabled) { transform: translateY(-2px); border-color: #dfff72; }
+.basket-choice:disabled { cursor: default; opacity: 1; }
+.basket-choice.correct { border-color: #dfff72; background: rgba(223, 255, 114, .12); }
+.basket-choice.incorrect { border-color: #ff8e9e; background: rgba(255, 142, 158, .1); }
+.basket-feedback { display: grid; gap: 1rem; padding: 1rem; border-radius: 10px; }
+.basket-feedback.correct-text { color: #dfff72; background: rgba(223, 255, 114, .08); }
+.basket-feedback.incorrect-text { color: #ffadba; background: rgba(255, 142, 158, .08); }
+.basket-next-button, .basket-primary-link { display: inline-flex; justify-content: center; align-items: center; width: fit-content; min-height: 44px; padding: .75rem 1.15rem; border: 0; border-radius: 9px; background: #a855f7; color: #fff; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.basket-results { display: grid; justify-items: center; gap: .8rem; padding: 1.5rem 0; text-align: center; }
+.basket-results h2 { margin: 0; }
+.basket-final-score { margin: .4rem 0; color: #dfff72; font-size: 3rem; font-weight: 800; }
+.basket-secondary-link { color: #dfff72; text-decoration: none; }
+.basket-save-error { color: #ffadba; }
+@media (max-width: 600px) { .basket-choices { grid-template-columns: 1fr; } .basket-choice { min-height: 56px; } }
+
+/* Lesson-linked drag-and-drop Basket Challenge */
+.basket-lesson-title { margin: .5rem 0 0; color: #dfff72; font-size: 1.1rem; }
+.basket-meaning-prompt { color: #f7f2ff; }
+.basket-drag-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, .85fr); gap: 1.25rem; align-items: stretch; margin: 1.75rem 0; }
+.basket-word-tray { padding: 1rem; border: 1px solid rgba(168, 85, 247, .28); border-radius: 14px; background: rgba(32, 25, 54, .55); }
+.basket-word-tray > p { margin: 0 0 .85rem; color: #c8bdd9; text-align: center; }
+.basket-word-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.basket-word-card { min-height: 58px; padding: .8rem; border: 1px solid rgba(168, 85, 247, .48); border-radius: 10px; background: #201936; color: #f7f2ff; font: inherit; font-weight: 700; cursor: grab; touch-action: manipulation; }
+.basket-word-card:active { cursor: grabbing; }
+.basket-word-card.selected, .basket-word-card:hover:not(:disabled) { border-color: #dfff72; }
+.basket-word-card.correct { border-color: #dfff72; background: rgba(223, 255, 114, .12); }
+.basket-word-card.incorrect { border-color: #ff8e9e; background: rgba(255, 142, 158, .1); }
+.basket-drop-zone { display: flex; min-height: 220px; flex-direction: column; align-items: center; justify-content: center; gap: .65rem; padding: 1.25rem; border: 2px dashed rgba(223, 255, 114, .65); border-radius: 18px; background: rgba(223, 255, 114, .045); text-align: center; transition: background .2s ease, border-color .2s ease; }
+.basket-drop-zone strong { font-size: 1.15rem; overflow-wrap: anywhere; }
+.basket-drop-zone small { color: #aaa0bd; }
+.basket-drop-zone.correct { border-style: solid; background: rgba(223, 255, 114, .12); }
+.basket-drop-zone.incorrect { border-color: #ff8e9e; background: rgba(255, 142, 158, .08); }
+.basket-drop-icon { font-size: 3.2rem; }
+@media (max-width: 650px) { .basket-drag-layout { grid-template-columns: 1fr; } .basket-drop-zone { min-height: 160px; } .basket-word-options { grid-template-columns: 1fr 1fr; } }
+
+
+/* Physical-feeling pointer drag: lift the real card into a floating layer. */
+.basket-word-card { touch-action: none; user-select: none; -webkit-user-select: none; }
+.basket-word-card.is-lifted { opacity: 0.16; }
+.basket-floating-card { position: fixed; z-index: 9999; transform: translate(-50%, -50%) rotate(-4deg) scale(1.08); min-width: 110px; max-width: min(240px, 70vw); padding: .9rem 1.2rem; border: 1px solid #dfff72; border-radius: 12px; background: #30234d; color: #f7f2ff; box-shadow: 0 18px 38px rgba(0, 0, 0, .48), 0 0 22px rgba(168, 85, 247, .28); font-weight: 800; text-align: center; pointer-events: none; }
+.basket-drop-zone.is-target { border-style: solid; border-color: #dfff72; background: rgba(223, 255, 114, .13); box-shadow: 0 0 24px rgba(223, 255, 114, .12); }

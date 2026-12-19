@@ -148,7 +148,7 @@ function Dashboard() {
             <p className="dashboard-data-error" role="alert">{summaryError}</p>
           )}
           <section className="dashboard-learning">
-            <WordOfTheDay />
+            <WordOfTheDay course={studentCourses[0] || null} />
             <ProgressTracker />
           </section>
           <section className="continue-learning-card dashboard-card">

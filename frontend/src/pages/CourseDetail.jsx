@@ -131,6 +131,7 @@ setQuizCompletedIds([...new Set(completedQuizzes)]);
       });
 
       setCompletedIds((current) => [...current, lesson.id]);
+      navigate(`/courses/${courseId}/lessons/${lesson.id}/basket`);
     } catch (err) {
       setError(err.message || "Unable to save lesson progress.");
     }
@@ -294,8 +295,17 @@ setQuizCompletedIds([...new Set(completedQuizzes)]);
     onClick={completeLesson}
     disabled={isCompleted}
   >
-    {isCompleted ? "Lesson completed ✓" : "Mark Lesson as Complete"}
+    {isCompleted ? "Lesson completed ✓" : "Complete Lesson & Start Basket Challenge"}
   </button>
+
+  {isCompleted && (
+    <Link
+      to={`/courses/${courseId}/lessons/${lesson.id}/basket`}
+      className="course-quiz-button"
+    >
+      Replay Basket Challenge →
+    </Link>
+  )}
 
   <Link
     to={`/quizzes?quiz=builtin-quiz-${lesson.id}`}
