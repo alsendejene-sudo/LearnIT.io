@@ -16,6 +16,7 @@ function CourseDetail() {
   const [course, setCourse] = useState(null);
   const [completedIds, setCompletedIds] = useState([]);
   const [quizCompletedIds, setQuizCompletedIds] = useState([]);
+  const [quizScores, setQuizScores] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedAnswer, setSelectedAnswer] = useState(null);
@@ -56,6 +57,30 @@ function CourseDetail() {
         .map((record) => String(record.lessonId));
 
       setCompletedIds([...new Set(completed)]);
+      // updateProgress appends each attempt to the records array,
+      // so reading from the end gives us the newest attempt first.
+      const latestScores = {};
+
+      records
+        .filter(
+          (record) =>
+            record.type === "quiz_completed" &&
+            String(record.courseId) === String(courseId)
+        )
+        .reverse()
+        .forEach((attempt) => {
+          const quizId = String(attempt.quizId);
+
+          if (!latestScores[quizId]) {
+            latestScores[quizId] = {
+              score: attempt.score,
+              maxScore: attempt.maxScore,
+              createdAt: attempt.createdAt,
+            };
+          }
+        });
+
+      setQuizScores(latestScores);
 
       const completedQuizzes = records
   .filter(
@@ -383,7 +408,11 @@ setQuizCompletedIds([...new Set(completedQuizzes)]);
   }
 >
   {quizCompletedIds.includes(`builtin-quiz-${item.id}`)
-    ? "Quiz completed ✓"
+    ? `Quiz completed ✓ — ${
+        quizScores[`builtin-quiz-${item.id}`]?.score ?? 0
+      }/${
+        quizScores[`builtin-quiz-${item.id}`]?.maxScore ?? 3
+      }`
     : "Quiz not attempted"}
 </span>
                         </div>
