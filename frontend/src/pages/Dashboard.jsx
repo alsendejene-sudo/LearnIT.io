@@ -4,6 +4,8 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import WordOfTheDay from "../components/features/wordoftheday.jsx";
 import ProgressTracker from "../components/features/progresstracker.jsx";
+import Achievements from "../components/features/achievements.jsx";
+import DailyLearningGoal from "../components/features/dailylearninggoal.jsx";
 import api from "../services/api.js";
 
 const dashboardData = {
@@ -150,6 +152,16 @@ function Dashboard() {
           <section className="dashboard-learning">
             <WordOfTheDay course={studentCourses[0] || null} />
             <ProgressTracker />
+          </section>
+          <Achievements />
+          <DailyLearningGoal />
+          <section className="dashboard-card certificate-dashboard-link">
+            <div>
+              <p className="dashboard-eyebrow">CELEBRATE YOUR PROGRESS</p>
+              <h2>Your Course Certificates</h2>
+              <p>View and print certificates you've earned by completing a course.</p>
+            </div>
+            <Link to="/certificates">View Certificates →</Link>
           </section>
           <section className="continue-learning-card dashboard-card">
             <div className="continue-learning-copy">

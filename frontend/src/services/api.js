@@ -9,6 +9,7 @@ const QUIZZES_KEY = "langolearning_quizzes";
 const LEARNING_RECORDS_KEY = "langolearning_learning_records_v1";
 const LEGACY_PROGRESS_KEY = "langolearning_progress";
 const ENROLLMENTS_KEY = "langolearning_enrollments_v1";
+const CERTIFICATES_KEY = "langolearning_certificates_v1";
 
 function readData(key, fallback = []) {
   try {
@@ -598,6 +599,62 @@ const api = {
     );
 
     return true;
+  },
+
+  // COURSE COMPLETION CERTIFICATES
+
+  getCertificates() {
+    const student = requireRole("student");
+    return readData(CERTIFICATES_KEY, []).filter(
+      (certificate) => certificate.studentId === student.id
+    );
+  },
+
+  awardCertificate(course) {
+    const student = requireRole("student");
+    if (!course?.id || !course?.title) {
+      throw new Error("A valid course is required to award a certificate.");
+    }
+
+    const records = this.getProgress(student.id);
+    const courseLessons = course.id === SPANISH_A1_COURSE.id
+      ? SPANISH_A1_LESSONS
+      : (Array.isArray(course.lessons) ? course.lessons : []);
+    const totalLessons = courseLessons.length || Number(course.lessonCount) || 0;
+    if (!totalLessons) throw new Error("This course has no lesson information.");
+
+    const completedIds = new Set(
+      records
+        .filter((record) =>
+          record.type === "lesson_completed" &&
+          String(record.courseId) === String(course.id)
+        )
+        .map((record) => String(record.lessonId ?? record.referenceId))
+    );
+
+    if (completedIds.size < totalLessons) {
+      return { certificate: null, created: false };
+    }
+
+    const certificates = readData(CERTIFICATES_KEY, []);
+    const existing = certificates.find(
+      (item) => item.studentId === student.id && String(item.courseId) === String(course.id)
+    );
+    if (existing) return { certificate: existing, created: false };
+
+    const certificate = {
+      id: createId(),
+      studentId: student.id,
+      studentName: student.name || "LangoLearning Student",
+      courseId: course.id,
+      courseName: course.title || course.name || "Completed Course",
+      language: course.language || "Language Learning",
+      completionDate: new Date().toISOString(),
+      issuedAt: new Date().toISOString(),
+    };
+    certificates.push(certificate);
+    saveData(CERTIFICATES_KEY, certificates);
+    return { certificate, created: true };
   },
 
   // LEARNING PROGRESS

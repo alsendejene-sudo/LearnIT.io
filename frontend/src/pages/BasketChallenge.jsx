@@ -63,11 +63,14 @@ function BasketChallenge() {
   const [feedback, setFeedback] = useState("");
   const [finished, setFinished] = useState(false);
   const [saveError, setSaveError] = useState("");
+  const [newCertificate, setNewCertificate] = useState(null);
 
   let enrolled = false;
+  let enrolledCourse = null;
   if (user?.role?.toLowerCase() === "student") {
     try {
-      enrolled = api.getStudentCourses().some((course) => String(course.id) === String(courseId));
+      enrolledCourse = api.getStudentCourses().find((course) => String(course.id) === String(courseId)) || null;
+      enrolled = Boolean(enrolledCourse);
     } catch (error) {
       console.error("Unable to check course enrollment:", error);
     }
@@ -133,6 +136,14 @@ function BasketChallenge() {
         setSaveError("");
       } catch (error) {
         setSaveError(error.message || "Your score could not be saved.");
+      }
+      if (enrolledCourse) {
+        try {
+          const award = api.awardCertificate(enrolledCourse);
+          if (award.created) setNewCertificate(award.certificate);
+        } catch (error) {
+          console.error("Unable to issue course certificate:", error);
+        }
       }
       setFinished(true);
       return;
@@ -233,7 +244,32 @@ function BasketChallenge() {
             )}
           </>
         ) : (
-          <div className="basket-results">
+          <div className={`basket-results${newCertificate ? " certificate-celebration" : ""}`}>
+            {newCertificate ? (
+              <>
+                <div className="certificate-confetti" aria-hidden="true">
+                  {Array.from({ length: 18 }, (_, index) => <span key={index} />)}
+                </div>
+                <p className="course-eyebrow">A MILESTONE WORTH CELEBRATING</p>
+                <div className="certificate-reveal-mark" aria-hidden="true">🏅</div>
+                <h2>Course completed!</h2>
+                <p className="certificate-celebration-copy">
+                  Congratulations, {newCertificate.studentName}! You've earned your certificate for
+                  {" "}<strong>{newCertificate.courseName}</strong>.
+                </p>
+                <div className="certificate-mini-preview">
+                  <span>LANGOLEARNING</span>
+                  <strong>Certificate of Completion</strong>
+                  <small>{newCertificate.courseName}</small>
+                  <b>{newCertificate.studentName}</b>
+                </div>
+                <div className="certificate-actions">
+                  <Link className="basket-next-button" to="/certificates">View Certificate →</Link>
+                  <Link className="basket-secondary-link" to="/dashboard">Return to Dashboard</Link>
+                </div>
+              </>
+            ) : (
+              <>
             <p className="course-eyebrow">LESSON CHALLENGE COMPLETE</p>
             <h2>Well played!</h2>
             <p className="basket-final-score">{score} / {questions.length}</p>
@@ -241,6 +277,8 @@ function BasketChallenge() {
             {saveError && <p className="basket-save-error" role="alert">{saveError}</p>}
             <button type="button" className="basket-next-button" onClick={restart}>Play Again</button>
             <Link to={`/courses/${courseId}/lessons/${lessonId}`} className="basket-secondary-link">Return to Lesson →</Link>
+              </>
+            )}
           </div>
         )}
         {activeDrag && (
