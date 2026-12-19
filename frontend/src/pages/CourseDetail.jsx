@@ -313,6 +313,14 @@ setQuizCompletedIds([...new Set(completedQuizzes)]);
   >
     Take Lesson Quiz →
   </Link>
+
+  <Link
+    to="/aitutor"
+    state={{ lesson, courseId }}
+    className="course-quiz-button"
+  >
+    Ask Tutor about this Lesson →
+  </Link>
 </div>
 
           <div className="course-lesson-navigation">
