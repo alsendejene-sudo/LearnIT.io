@@ -80,6 +80,7 @@ function Dashboard() {
   const [studentSummary, setStudentSummary] = useState(null);
   const [summaryError, setSummaryError] = useState("");
   const [studentCourses, setStudentCourses] = useState([]);
+  const [certificates, setCertificates] = useState([]);
 
   useEffect(() => {
     if (role !== "student") return;
@@ -87,10 +88,12 @@ function Dashboard() {
     try {
       setStudentSummary(api.getStudentLearningSummary());
       setStudentCourses(api.getStudentCourses());
+      setCertificates(api.getCertificates());
       setSummaryError("");
     } catch (error) {
       setSummaryError(error.message || "Unable to load your learning summary.");
       setStudentCourses([]);
+      setCertificates([]);
     }
   }, [role, user?.id]);
 
@@ -154,15 +157,34 @@ function Dashboard() {
             <ProgressTracker />
           </section>
           <Achievements />
-          <DailyLearningGoal />
-          <section className="dashboard-card certificate-dashboard-link">
-            <div>
-              <p className="dashboard-eyebrow">CELEBRATE YOUR PROGRESS</p>
-              <h2>Your Course Certificates</h2>
-              <p>View and print certificates you've earned by completing a course.</p>
+          <section className="dashboard-card certificate-summary" aria-labelledby="certificate-summary-title">
+            <div className="certificate-summary-heading">
+              <span className="certificate-summary-icon" aria-hidden="true">📜</span>
+              <div>
+                <p className="dashboard-eyebrow">COURSE MILESTONES</p>
+                <h2 id="certificate-summary-title">Course Certificates</h2>
+                <p>Certificates are a simple record of the courses you've completed.</p>
+              </div>
             </div>
-            <Link to="/certificates">View Certificates →</Link>
+            {certificates.length > 0 ? (
+              <ul className="certificate-summary-list">
+                {certificates.map((certificate) => (
+                  <li key={certificate.id}>
+                    <span className="certificate-summary-item-icon" aria-hidden="true">🏅</span>
+                    <span className="certificate-summary-course">{certificate.courseName}</span>
+                    <time dateTime={certificate.completionDate}>
+                      {new Date(certificate.completionDate).toLocaleDateString()}
+                    </time>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="certificate-summary-empty">
+                Complete all lessons in a course to earn your first certificate.
+              </p>
+            )}
           </section>
+          <DailyLearningGoal />
           <section className="continue-learning-card dashboard-card">
             <div className="continue-learning-copy">
               <p className="dashboard-eyebrow">YOUR LEARNING PATH</p>

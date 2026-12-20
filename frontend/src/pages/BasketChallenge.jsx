@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { createPortal } from "react-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { SPANISH_A1_COURSE, SPANISH_A1_LESSONS } from "../data/spanishA1.js";
 import api from "../services/api.js";
@@ -250,22 +251,14 @@ function BasketChallenge() {
                 <div className="certificate-confetti" aria-hidden="true">
                   {Array.from({ length: 18 }, (_, index) => <span key={index} />)}
                 </div>
-                <p className="course-eyebrow">A MILESTONE WORTH CELEBRATING</p>
-                <div className="certificate-reveal-mark" aria-hidden="true">🏅</div>
+                <div className="certificate-reveal-mark" aria-hidden="true">🎓</div>
                 <h2>Course completed!</h2>
                 <p className="certificate-celebration-copy">
-                  Congratulations, {newCertificate.studentName}! You've earned your certificate for
+                  Well done, {newCertificate.studentName}! You've completed
                   {" "}<strong>{newCertificate.courseName}</strong>.
                 </p>
-                <div className="certificate-mini-preview">
-                  <span>LANGOLEARNING</span>
-                  <strong>Certificate of Completion</strong>
-                  <small>{newCertificate.courseName}</small>
-                  <b>{newCertificate.studentName}</b>
-                </div>
                 <div className="certificate-actions">
-                  <Link className="basket-next-button" to="/certificates">View Certificate →</Link>
-                  <Link className="basket-secondary-link" to="/dashboard">Return to Dashboard</Link>
+                  <Link className="basket-next-button" to="/dashboard">Return to Dashboard →</Link>
                 </div>
               </>
             ) : (
@@ -281,14 +274,15 @@ function BasketChallenge() {
             )}
           </div>
         )}
-        {activeDrag && (
+        {activeDrag && createPortal(
           <div
             className="basket-floating-card"
             style={{ left: activeDrag.x, top: activeDrag.y }}
             aria-hidden="true"
           >
             {activeDrag.word}
-          </div>
+          </div>,
+          document.body
         )}
       </section>
     </main>

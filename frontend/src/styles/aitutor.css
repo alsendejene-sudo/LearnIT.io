@@ -266,3 +266,105 @@
   font-size: 0.72rem;
   white-space: nowrap;
 }
+
+
+/* Desktop-first navigation and readability polish. */
+.tutor-heading {
+  gap: 28px;
+  margin-bottom: 34px;
+}
+
+.tutor-heading > div:first-child {
+  min-width: 0;
+}
+
+.tutor-heading h1 {
+  margin: 10px 0 12px;
+  line-height: 1.2;
+}
+
+.tutor-heading > div:first-child > p:last-child {
+  margin: 0;
+  line-height: 1.65;
+  color: var(--color-muted);
+}
+
+.tutor-heading-actions {
+  gap: 12px;
+}
+
+.tutor-back-dashboard,
+.tutor-back-course {
+  min-height: 44px;
+  padding: 11px 16px;
+  border-radius: 12px;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.tutor-back-dashboard {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-accent);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.tutor-back-dashboard:hover,
+.tutor-back-course:hover {
+  background: var(--color-surface-hover);
+  border-color: var(--color-highlight);
+  color: var(--color-text);
+  transform: translateY(-1px);
+}
+
+.tutor-chat-header {
+  gap: 16px;
+  padding: 22px 26px;
+}
+
+.tutor-messages {
+  gap: 22px;
+  padding: 28px;
+}
+
+.tutor-message {
+  line-height: 1.7;
+}
+
+.tutor-suggestions {
+  padding: 22px 28px;
+}
+
+.tutor-suggestions > p {
+  margin: 0 0 12px;
+}
+
+.suggestion-list {
+  gap: 11px;
+}
+
+.tutor-input-area {
+  gap: 14px;
+  padding: 20px 28px;
+}
+
+.tutor-disclaimer {
+  margin-top: 18px;
+  line-height: 1.7;
+}
+
+@media (max-width: 760px) {
+  .tutor-heading-actions {
+    justify-content: flex-start;
+  }
+
+  .tutor-back-dashboard,
+  .tutor-back-course,
+  .tutor-reset {
+    min-height: 42px;
+  }
+}

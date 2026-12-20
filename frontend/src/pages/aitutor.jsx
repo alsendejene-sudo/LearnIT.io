@@ -56,6 +56,9 @@ function AITutor() {
           <p>Build confidence with Spanish A1 practice and explanations.</p>
         </div>
         <div className="tutor-heading-actions">
+          <Link to="/dashboard" className="tutor-back-dashboard">
+            ← Back to Dashboard
+          </Link>
           {returnToLesson && (
             <Link to={returnToLesson} className="tutor-back-course">
               ← Back to Course

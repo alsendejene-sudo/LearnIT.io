@@ -1,5 +1,5 @@
 
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 
 import Home from "../pages/Home.jsx";
 import About from "../pages/About.jsx";
@@ -12,7 +12,6 @@ import AITutor from "../pages/aitutor.jsx";
 import NotFound from "../pages/NotFound.jsx";
 import CourseDetail from "../pages/CourseDetail.jsx";
 import BasketChallenge from "../pages/BasketChallenge.jsx";
-import Certificates from "../pages/Certificates.jsx";
 
 import { AuthProvider, useAuth } from "../context/AuthContext.jsx";
 import ProtectedRoute from "../components/ProjectedRoute.jsx";
@@ -22,11 +21,12 @@ function LearningRouteRedirect() {
   return <Navigate to={user?.role?.toLowerCase() === "student" ? "/courses" : "/dashboard"} replace />;
 }
 
-function AppRoutes() {
+function RoutedContent() {
+  const location = useLocation();
+
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <Routes>
+    <div className="page-transition" key={location.pathname}>
+      <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
           <Route path="/login" element={<Login />} />
@@ -87,15 +87,6 @@ function AppRoutes() {
           />
 
           <Route
-            path="/certificates"
-            element={
-              <ProtectedRoute>
-                <Certificates />
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
             path="/quizzes"
             element={
               <ProtectedRoute>
@@ -114,7 +105,16 @@ function AppRoutes() {
           />
 
           <Route path="*" element={<NotFound />} />
-        </Routes>
+      </Routes>
+    </div>
+  );
+}
+
+function AppRoutes() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <RoutedContent />
       </BrowserRouter>
     </AuthProvider>
   );
